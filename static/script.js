@@ -315,9 +315,29 @@ planets.forEach(planet => {
     card.className = "planet-card";
 
     card.innerHTML = `
-        <div class="planet-orb"
-             style="--planet-color: ${planet[1]}">
-        </div>
+        
+<img class="planet-photo"
+     src="/static/images/planets/${planet[0].toLowerCase()}.jpg"
+     alt="${planet[0]}"
+     loading="lazy">
+
+<a class="planet-image-credit"
+   href="${planet[0] === 'Saturn'
+       ? 'https://esahubble.org/images/heic1814b/'
+       : planet[0] === 'Jupiter'
+       ? 'https://science.nasa.gov/photojournal/jupiter-marble/'
+       : 'https://science.nasa.gov/solar-system/planets/'}"
+   target="_blank"
+   rel="noopener noreferrer">
+
+   ${planet[0] === 'Jupiter'
+       ? 'NASA/JPL-Caltech/SwRI/MSSS · Kevin M. Gill (CC-BY)'
+       : planet[0] === 'Saturn'
+       ? 'NASA, ESA, A. Simon, OPAL Team, J. DePasquale'
+       : 'NASA · Image source and credits'}
+
+</a>
+
 
         <h2>${planet[0]}</h2>
 
@@ -484,9 +504,7 @@ function showMissions() {
         card.className = "planet-card";
 
         card.innerHTML = `
-            <div class="planet-orb"
-               style="--planet-color:${mission.color}">
-            </div>
+           ${missionArtwork(mission)}
 
             <h2>${mission.name}</h2>
 
@@ -520,6 +538,7 @@ function launchMission(index) {
         <p class="eyebrow">FICTIONAL RESEARCH MISSION</p>
 
         <h1>${mission.name}</h1>
+        ${missionArtwork(mission, true)}
 
         <div class="mission-panel">
             ${mission.story}
@@ -1385,3 +1404,57 @@ newChat.addEventListener("click", () => {
 
     hideHistory();
 });
+
+// MISSION IMAGE ASSETS
+
+const missionImages = {
+
+    "Mysteries of Mars": {
+        file: "mars.jpg",
+        credit: "NASA/JPL-Caltech",
+        source: "https://science.nasa.gov/resource/mars-planet-globe/"
+    },
+
+    "Europa's Hidden Ocean": {
+        file: "europa.jpg",
+        credit: "NASA/JPL-Caltech/SETI Institute",
+        source: "https://science.nasa.gov/resource/europas-stunning-surface/"
+    },
+
+    "Secrets of Saturn": {
+        file: "saturn.jpg",
+        credit: "NASA, ESA, A. Simon, OPAL Team, J. DePasquale",
+        source: "https://esahubble.org/images/heic1814b/"
+    }
+
+};
+
+function missionArtwork(mission, large = false) {
+
+    const artwork = missionImages[mission.name];
+
+    if (!artwork) return "";
+
+    return `
+        <figure class="mission-artwork
+                       ${large ? "mission-artwork-large" : ""}">
+
+            <img src="/static/images/planets/${artwork.file}"
+                 alt="${mission.name}"
+                 loading="lazy">
+
+            <figcaption>
+
+                <a href="${artwork.source}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    ${artwork.credit}
+
+                </a>
+
+            </figcaption>
+
+        </figure>
+    `;
+}

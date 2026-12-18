@@ -1428,3 +1428,170 @@ body {
         animation: none !important;
     }
 }
+
+/* PREMIUM PLANET EXPLORER */
+
+.planet-photo {
+    width: 100%;
+    height: 190px;
+    object-fit: contain;
+    display: block;
+
+    margin: 0 auto;
+
+    mix-blend-mode: screen;
+
+    transition: transform 0.45s ease;
+}
+
+.planet-card:hover .planet-photo {
+    transform: scale(1.07);
+}
+
+.planet-image-credit {
+    display: block;
+    text-align: center;
+    color: #9b9b9b;
+    font-size: 9px;
+    margin: 6px 0 13px;
+    line-height: 1.5;
+}
+
+.planet-grid {
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+
+    gap: 22px;
+}
+
+.planet-card {
+    background: linear-gradient(
+        160deg,
+        #100d09,
+        #060606
+    );
+
+    border: 1px solid #ff9b3025;
+    overflow: hidden;
+    border-radius: 20px;
+    padding: 20px;
+}
+
+.planet-card:hover {
+    border-color: #ff9c42;
+    box-shadow: 0 0 28px #ff660020;
+}
+
+.planet-card h2 {
+    font-size: 26px;
+}
+
+.planet-data {
+    background: #ffffff06;
+    border: 1px solid #ffffff0d;
+    font-size: 13px;
+}
+
+.ask-planet {
+    background: #ff861515;
+    color: #ffc38b;
+    border-color: #ff921a45;
+}
+
+.ask-planet:hover {
+    background: #cd5415;
+    color: white;
+}
+
+
+/* CINEMATIC MISSION SIMULATOR */
+
+.mission-artwork {
+    margin: 0 0 18px;
+    overflow: hidden;
+}
+
+.mission-artwork img {
+    display: block;
+    width: 100%;
+    height: 200px;
+
+    object-fit: contain;
+    mix-blend-mode: screen;
+
+    transition: transform 0.5s ease;
+}
+
+.planet-card:hover .mission-artwork img {
+    transform: scale(1.08);
+}
+
+.mission-artwork figcaption {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 10px;
+}
+
+.mission-artwork a {
+    color: #929292;
+    text-decoration: none;
+}
+
+.mission-artwork-large {
+    max-width: 650px;
+    margin: 20px auto;
+}
+
+.mission-artwork-large img {
+    height: clamp(180px, 35vh, 350px);
+    animation: missionFloat 6s ease-in-out infinite;
+}
+
+@keyframes missionFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.mission-panel {
+    background: linear-gradient(
+        135deg,
+        #15100c,
+        #080808
+    );
+
+    border: 1px solid #ff9c4240;
+
+    box-shadow: 0 0 25px #ff66000c;
+}
+
+.mission-panel h2 {
+    color: #ffb773;
+}
+
+.mission-option {
+    background: #0d0d0d;
+    border-color: #ff9c4230;
+    border-radius: 12px;
+}
+
+.mission-option:hover:not(:disabled) {
+    border-color: #ff9c42;
+    background: #ff861515;
+    transform: translateX(4px);
+}
+
+.mission-back {
+    color: #ffb66e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mission-artwork img {
+        animation: none !important;
+        transition: none !important;
+    }
+}
