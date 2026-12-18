@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpaceMind AI — Your Cosmic Companion</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="stars" aria-hidden="true"></div>
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">
+            <span>✦</span> SpaceMind AI
+        </div>
+
+        <p class="tagline">YOUR COSMIC COMPANION</p>
+
+        <button class="new-chat" id="newChat">
+            ＋ New Chat
+        </button>
+
+        <p class="menu-title">WORKSPACE</p>
+
+        <nav>
+            
+<button class="nav-item active" id="assistantNav">
+    ◈ &nbsp; AI Assistant
+</button>
+
+<button class="nav-item" id="planetNav">
+    ◎ &nbsp; Planet Explorer
+</button>
+
+
+            <button class="nav-item" id="missionNav">
+    ◇ &nbsp; Mission Simulator
+</button>
+           <button class="nav-item" id="quizNav">
+    ☆ &nbsp; Space Quiz
+</button>
+
+          <button class="nav-item" id="galleryNav">
+    ▧ &nbsp; Astronomy Gallery
+</button>
+
+            <button class="nav-item" id="historyNav">
+    ◷ &nbsp; Chat History
+</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            Local AI · Qwen 2.5
+            <p>Powered by Ollama</p>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <button id="menuToggle"
+                    aria-label="Toggle sidebar"
+                    aria-controls="sidebar">☰</button>
+
+            <span>Cosmic Intelligence</span>
+            <span class="version">LOCAL AI</span>
+        </header>
+
+        <section class="chat-area" id="chatArea">
+
+            <div class="welcome" id="welcome">
+
+                <div class="planet-system" aria-hidden="true">
+                    <div class="planet"></div>
+                    <div class="planet-ring"></div>
+                </div>
+
+                <p class="eyebrow">YOUR JOURNEY BEGINS HERE</p>
+
+                <h1>Explore the <span>Unknown.</span></h1>
+
+                <p class="subtitle">
+                    Discover the mysteries of the universe,
+                    one question at a time.
+                </p>
+
+                <div class="suggestions">
+
+                    <button class="suggestion">
+                        <span>✦</span>
+                        What is inside a black hole?
+                    </button>
+
+                    <button class="suggestion">
+                        <span>◎</span>
+                        Could humans live on Mars?
+                    </button>
+
+                    <button class="suggestion">
+                        <span>✧</span>
+                        How did the universe begin?
+                    </button>
+
+                    <button class="suggestion">
+                        <span>◇</span>
+                        Are we alone in the universe?
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="messages" id="messages" aria-live="polite"></div>
+
+        </section>
+
+        <div class="input-section">
+
+            <form class="input-box" id="chatForm">
+
+                <input type="text"
+                       id="userInput"
+                       placeholder="Ask anything about the universe..."
+                       aria-label="Astronomy question"
+                       maxlength="2000"
+                       autocomplete="off">
+
+                <button type="submit"
+                        id="sendBtn"
+                        aria-label="Send message">➤</button>
+
+            </form>
+
+            <p class="footer-text">
+                AI can make mistakes. Verify important scientific facts.
+            </p>
+
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}">
+    </script>
+
+</body>
+</html>
