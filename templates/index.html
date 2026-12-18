@@ -2,12 +2,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
     <title>SpaceMind AI — Your Cosmic Companion</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
+
 </head>
 
 <body>
@@ -29,61 +34,97 @@
         <p class="menu-title">WORKSPACE</p>
 
         <nav>
-            
-<button class="nav-item active" id="assistantNav">
-    ◈ &nbsp; AI Assistant
-</button>
 
-<button class="nav-item" id="planetNav">
-    ◎ &nbsp; Planet Explorer
-</button>
+            <button class="nav-item active" id="assistantNav">
+                ◈ &nbsp; AI Assistant
+            </button>
 
+            <button class="nav-item" id="planetNav">
+                ◎ &nbsp; Planet Explorer
+            </button>
 
             <button class="nav-item" id="missionNav">
-    ◇ &nbsp; Mission Simulator
-</button>
-           <button class="nav-item" id="quizNav">
-    ☆ &nbsp; Space Quiz
-</button>
+                ◇ &nbsp; Mission Simulator
+            </button>
 
-          <button class="nav-item" id="galleryNav">
-    ▧ &nbsp; Astronomy Gallery
-</button>
+            <button class="nav-item" id="quizNav">
+                ☆ &nbsp; Space Quiz
+            </button>
+
+            <button class="nav-item" id="galleryNav">
+                ▧ &nbsp; Astronomy Gallery
+            </button>
 
             <button class="nav-item" id="historyNav">
-    ◷ &nbsp; Chat History
-</button>
+                ◷ &nbsp; Chat History
+            </button>
+
         </nav>
 
         <div class="sidebar-footer">
+
             <span class="status-dot"></span>
+
             Local AI · Qwen 2.5
+
             <p>Powered by Ollama</p>
+
         </div>
 
     </aside>
 
     <main class="main">
 
+<div class="solar-background" aria-hidden="true">
+
+    <div class="sun-glow"></div>
+
+    <div class="sun-corona"></div>
+
+    <div class="sun-flames">
+
+        <span class="solar-flare" style="--angle: 0deg"></span>
+
+        <span class="solar-flare" style="--angle: 65deg"></span>
+
+        <span class="solar-flare" style="--angle: 135deg"></span>
+
+        <span class="solar-flare" style="--angle: 210deg"></span>
+
+        <span class="solar-flare" style="--angle: 285deg"></span>
+
+    </div>
+
+    <div class="sun-core"></div>
+
+</div>
+
+
         <header class="topbar">
+
             <button id="menuToggle"
                     aria-label="Toggle sidebar"
-                    aria-controls="sidebar">☰</button>
+                    aria-controls="sidebar">
+                ☰
+            </button>
 
             <span>Cosmic Intelligence</span>
+
             <span class="version">LOCAL AI</span>
+
         </header>
 
         <section class="chat-area" id="chatArea">
 
             <div class="welcome" id="welcome">
 
-                <div class="planet-system" aria-hidden="true">
-                    <div class="planet"></div>
-                    <div class="planet-ring"></div>
-                </div>
+               
 
-                <p class="eyebrow">YOUR JOURNEY BEGINS HERE</p>
+
+
+                <p class="eyebrow">
+                    YOUR JOURNEY BEGINS HERE
+                </p>
 
                 <h1>Explore the <span>Unknown.</span></h1>
 
@@ -118,7 +159,10 @@
 
             </div>
 
-            <div class="messages" id="messages" aria-live="polite"></div>
+            <div id="messages"
+                 class="messages"
+                 aria-live="polite">
+            </div>
 
         </section>
 
@@ -128,14 +172,16 @@
 
                 <input type="text"
                        id="userInput"
-                       placeholder="Ask anything about the universe..."
                        aria-label="Astronomy question"
                        maxlength="2000"
+                       placeholder="Ask anything about the universe..."
                        autocomplete="off">
 
                 <button type="submit"
                         id="sendBtn"
-                        aria-label="Send message">➤</button>
+                        aria-label="Send message">
+                    ➤
+                </button>
 
             </form>
 
@@ -144,6 +190,7 @@
             </p>
 
         </div>
+
     </main>
 
     <script src="{{ url_for('static', filename='script.js') }}">

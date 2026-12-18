@@ -1,25 +1,105 @@
 
 from flask import Flask, render_template, request, jsonify
+from knowledge import retrieve_knowledge
 import requests
+import re
 
 app = Flask(__name__)
+
 
 SYSTEM_PROMPT = """
 You are SpaceMind AI, an educational astronomy assistant.
 
-Your expertise includes:
-- Planets and moons
-- Stars and galaxies
-- Black holes and astrophysics
-- Space exploration
-- The solar system
+Answer questions related to astronomy, astrophysics,
+planets, stars, space science and space exploration.
 
-Provide clear, concise, age-appropriate scientific explanations.
-Do not invent scientific facts or sources.
-If you are uncertain, acknowledge it.
-Distinguish scientific facts from hypothetical scenarios.
-Politely redirect unrelated questions toward astronomy.
+Provide clear, concise, age-appropriate explanations.
+Use verified reference facts when supplied.
+Never invent scientific facts or citations.
+Acknowledge uncertainty.
+Distinguish facts from hypothetical scenarios.
+
+For unrelated questions, politely redirect the user
+towards astronomy.
+
+Use short paragraphs and simple headings.
+Avoid unnecessary repetition.
 """
+
+
+SPACE_TOPICS = [
+    "space", "astronomy", "astrophysics",
+    "universe", "cosmos", "cosmic",
+    "planet", "planets", "solar system",
+    "mercury", "venus", "earth", "mars",
+    "jupiter", "saturn", "uranus", "neptune",
+    "pluto", "moon", "moons", "sun",
+    "star", "stars", "stellar", "galaxy", "galaxies",
+    "black hole", "black holes", "wormhole",
+    "nebula", "supernova", "exoplanet", "exoplanets",
+    "asteroid", "asteroids", "comet", "meteor",
+    "gravity", "gravitational waves", "orbit",
+    "rocket", "spacecraft", "astronaut",
+    "nasa", "isro", "telescope", "webb", "hubble",
+    "light year", "light-year", "speed of light",
+    "big bang", "dark matter", "dark energy",
+    "alien", "aliens", "extraterrestrial",
+    "europa", "titan", "time dilation",
+    "event horizon", "relativity"
+]
+
+
+def has_space_topic(question):
+
+    question = question.lower()
+
+    return any(
+        re.search(
+            r"\b" + re.escape(topic) + r"\b",
+            question
+        )
+        for topic in SPACE_TOPICS
+    )
+
+
+def is_astronomy_question(question, previous_questions):
+
+    if has_space_topic(question):
+        return True
+
+    # Allow short follow-ups to earlier astronomy questions.
+
+    if previous_questions:
+
+        previous = previous_questions[-1]
+
+        if has_space_topic(previous):
+
+            question = question.lower().strip()
+
+            follow_up = re.search(
+                r"\b(it|its|they|them|their|that|this)\b",
+                question
+            )
+
+            short_follow_up = re.fullmatch(
+                r"(why|how so|tell me more|explain more|what else)[?!. ]*",
+                question
+            )
+
+            unrelated = re.search(
+                r"\b(java|python|javascript|code|program|array|sort|recipe)\b",
+                question
+            )
+
+            if (
+                len(question) <= 160
+                and (follow_up or short_follow_up)
+                and not unrelated
+            ):
+                return True
+
+    return False
 
 
 @app.route("/")
@@ -31,42 +111,105 @@ def home():
 def chat():
 
     data = request.get_json(silent=True) or {}
+
     history = data.get("messages", [])
 
     if not isinstance(history, list) or not history:
-        return jsonify({"error": "Please enter a question."}), 400
 
-    conversation = [
-        {
-            "role": "system",
-            "content": SYSTEM_PROMPT
-        }
-    ]
+        return jsonify({
+            "error": "Please enter a question."
+        }), 400
+
+    valid_history = []
 
     for message in history[-12:]:
+
         if (
             isinstance(message, dict)
             and message.get("role") in ["user", "assistant"]
             and isinstance(message.get("content"), str)
         ):
-            conversation.append({
+
+            valid_history.append({
                 "role": message["role"],
                 "content": message["content"][:4000]
             })
 
+    if not valid_history or valid_history[-1]["role"] != "user":
+
+        return jsonify({
+            "error": "Please enter a valid question."
+        }), 400
+
+    user_question = valid_history[-1]["content"]
+
+    user_questions = [
+        message["content"]
+        for message in valid_history
+        if message["role"] == "user"
+    ]
+
+    previous_questions = user_questions[:-1]
+
+    # Astronomy sector filter
+
+    if not is_astronomy_question(
+        user_question,
+        previous_questions
+    ):
+
+        return jsonify({
+            "reply":
+                "I'm SpaceMind AI, an assistant specialized "
+                "in astronomy and space science. "
+                "Ask me about planets, stars, black holes, "
+                "galaxies or space exploration!"
+        })
+
+    # Retrieve knowledge
+
+    facts, sources = retrieve_knowledge(user_question)
+
+    if not facts and previous_questions:
+
+        facts, sources = retrieve_knowledge(
+            previous_questions[-1]
+        )
+
+    system_prompt = SYSTEM_PROMPT
+
+    if facts:
+
+        system_prompt += (
+            "\nRelevant reference facts:\n" + facts
+        )
+
+    conversation = [
+        {
+            "role": "system",
+            "content": system_prompt
+        }
+    ] + valid_history
+
+    # Generate AI response
+
     try:
 
         response = requests.post(
+
             "http://127.0.0.1:11434/api/chat",
+
             json={
                 "model": "qwen2.5:1.5b",
                 "messages": conversation,
                 "stream": False,
                 "options": {
-                    "temperature": 0.3,
-                    "num_predict": 300
+                    "temperature": 0.2,
+                    "num_predict": 350,
+                    "repeat_penalty": 1.15
                 }
             },
+
             timeout=120
         )
 
@@ -74,7 +217,15 @@ def chat():
 
         answer = response.json()["message"]["content"]
 
-        return jsonify({"reply": answer})
+        if sources:
+
+            answer += "\n\nReference material:\n"
+
+            answer += "\n".join(sources)
+
+        return jsonify({
+            "reply": answer
+        })
 
     except requests.exceptions.Timeout:
 
