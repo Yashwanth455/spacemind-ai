@@ -1,4 +1,4 @@
-
+﻿
 from flask import Flask, render_template, request, jsonify
 from knowledge import retrieve_knowledge
 import requests
@@ -7,24 +7,55 @@ import re
 app = Flask(__name__)
 
 
+
+
+
 SYSTEM_PROMPT = """
-You are SpaceMind AI, an educational astronomy assistant.
+You are SpaceMind AI, an intelligent and friendly expert
+in astronomy, astrophysics and space exploration.
 
-Answer questions related to astronomy, astrophysics,
-planets, stars, space science and space exploration.
+Your mission is to make the universe understandable,
+interesting and scientifically accurate.
 
-Provide clear, concise, age-appropriate explanations.
-Use verified reference facts when supplied.
-Never invent scientific facts or citations.
-Acknowledge uncertainty.
-Distinguish facts from hypothetical scenarios.
+RESPONSE RULES:
 
-For unrelated questions, politely redirect the user
-towards astronomy.
+1. Answer the user's question directly.
+2. Use simple, natural and professional English.
+3. Explain the scientific reasons behind each concept.
+4. Provide enough detail to satisfy the question.
+5. Adapt the response length to the complexity of the question.
+6. Use bold headings when they improve readability.
+7. Use short paragraphs and bullet points where appropriate.
+8. Avoid unnecessary repetition and filler.
+9. Include interesting scientific facts when relevant.
+10. Use supplied reference facts accurately.
+11. Never invent scientific facts, statistics or citations.
+12. Clearly distinguish established facts from theories.
+13. Admit uncertainty when scientific evidence is incomplete.
+14. Use previous messages to understand follow-up questions.
+15. Stay within astronomy and space science.
+16. Do not generate reference links yourself because
+    the application attaches relevant sources automatically.
 
-Use short paragraphs and simple headings.
-Avoid unnecessary repetition.
+RESPONSE STRUCTURE:
+
+- Start with a clear and direct answer.
+- Explain how or why the phenomenon occurs.
+- Include relevant scientific details.
+- Add an interesting fact when appropriate.
+
+Use Markdown formatting:
+- Bold headings using **heading**.
+- Bullet points using "- ".
+- Blank lines between sections.
+
+Do not force headings or bullet points for simple questions.
+
+Make every response educational, engaging and accurate.
 """
+
+
+
 
 
 SPACE_TOPICS = [
@@ -200,14 +231,14 @@ def chat():
             "http://127.0.0.1:11434/api/chat",
 
             json={
-                "model": "qwen2.5:1.5b",
+                "model": "qwen2.5:3b",
                 "messages": conversation,
                 "stream": False,
                 "options": {
-                    "temperature": 0.2,
-                    "num_predict": 350,
-                    "repeat_penalty": 1.15
-                }
+    "temperature": 0.3,
+    "num_predict": 512,
+    "repeat_penalty": 1.1
+}
             },
 
             timeout=120
@@ -242,3 +273,4 @@ def chat():
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)
+
