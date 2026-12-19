@@ -42,6 +42,10 @@
             <button class="nav-item" id="planetNav">
                 ◎ &nbsp; Planet Explorer
             </button>
+            <button type="button" class="nav-item"
+        onclick="document.getElementById('solarNav').click()">
+    🪐 Solar System
+</button>
 
             <button class="nav-item" id="missionNav">
                 ◇ &nbsp; Mission Simulator
@@ -125,7 +129,9 @@
                 <p class="eyebrow">
                     YOUR JOURNEY BEGINS HERE
                 </p>
-
+<button type="button" id="solarNav" class="solar-launch"
+        aria-label="Explore the 3D Solar System"
+        title="Explore the 3D Solar System">🪐</button>
                 <h1>Explore the <span>Unknown.</span></h1>
 
                 <p class="subtitle">
@@ -195,6 +201,216 @@
 
     <script src="{{ url_for('static', filename='script.js') }}">
     </script>
+
+<dialog id="solarViewer" aria-label="3D Solar System">
+  <canvas aria-label="Orbiting planets. Drag or use the arrow keys to rotate. Use plus or minus to zoom." tabindex="0"></canvas>
+  <div class="solar-tools">
+    <button type="button" data-action="close">← Back to Chat</button>
+    <button type="button" data-action="pause">Pause</button>
+    <button type="button" data-action="in" aria-label="Zoom in">+</button>
+    <button type="button" data-action="out" aria-label="Zoom out">−</button>
+  </div>
+  <p>Drag to rotate · Scroll to zoom · Sizes and orbits are illustrative</p>
+</dialog>
+
+<style>
+  #solarViewer {
+    position: fixed; inset: 0; margin: 0; padding: 0; border: 0;
+    width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    background: #03050c; color: white; overflow: hidden;
+  }
+  #solarViewer canvas {
+    display: block; width: 100%; height: 100%; touch-action: none;
+    cursor: grab;
+  }
+  #solarViewer canvas:active { cursor: grabbing; }
+  #solarViewer .solar-tools { position: absolute; top: 16px; left: 16px; }
+  #solarViewer button, .solar-launch {
+    background: #151a2d; color: white; border: 1px solid #555977;
+    border-radius: 12px; padding: 9px 13px; cursor: pointer;
+  }
+  .solar-launch { font-size: 1.5rem; }
+  #solarViewer p {
+    position: absolute; bottom: 12px; width: 100%; text-align: center;
+    color: #bbc2d5; font: 13px system-ui; pointer-events: none;
+  }
+</style>
+
+<script>
+(() => {
+  const viewer = document.getElementById("solarViewer");
+  const launch = document.getElementById("solarNav");
+  const canvas = viewer.querySelector("canvas");
+  const ctx = canvas.getContext("2d");
+  const pauseButton = viewer.querySelector('[data-action="pause"]');
+
+  // Name, orbit radius, drawing radius, colour, relative animation speed.
+  const planets = [
+    ["Mercury", 36, 3, "#a79e92", 1.1],
+    ["Venus", 55, 5, "#edbf83", .83],
+    ["Earth", 76, 6, "#55a7ff", .67],
+    ["Mars", 98, 4, "#db7957", .53],
+    ["Jupiter", 132, 12, "#e0ac88", .31],
+    ["Saturn", 168, 10, "#dfca92", .24],
+    ["Uranus", 202, 7, "#91dfe4", .18],
+    ["Neptune", 235, 7, "#648df5", .14]
+  ];
+  const stars = Array.from({length: 180}, () => [
+    Math.random(), Math.random(), Math.random() + .3
+  ]);
+
+  let yaw = .2, tilt = .85, zoom = 1, time = 0;
+  let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let frame = 0, previous = 0, drag = null;
+
+  function draw(now) {
+    if (!viewer.open) return;
+    if (!paused && previous) time += Math.min(now - previous, 80) / 1000;
+    previous = now;
+
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const pixelRatio = Math.min(devicePixelRatio || 1, 2);
+    const bw = Math.round(w * pixelRatio), bh = Math.round(h * pixelRatio);
+    if (canvas.width !== bw || canvas.height !== bh) {
+      canvas.width = bw;
+      canvas.height = bh;
+    }
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    ctx.fillStyle = "#03050c";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#a7b4ce";
+    for (const [x, y, size] of stars) ctx.fillRect(x*w, y*h, size, size);
+
+    const scale = Math.min(w, h) / 560 * zoom;
+    function project(radius, angle) {
+      const z = radius * Math.sin(angle + yaw);
+      return {
+        x: w/2 + radius * Math.cos(angle + yaw) * scale,
+        y: h/2 + z * Math.sin(tilt) * scale,
+        depth: z * Math.cos(tilt)
+      };
+    }
+
+    ctx.strokeStyle = "#293044";
+    for (const [, orbit] of planets) {
+      ctx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const p = project(orbit, i * Math.PI / 60);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+    }
+
+    const bodies = planets.map(([name, orbit, radius, color, speed], i) => ({
+      ...project(orbit, i * 2.4 + time * speed * .24), name, radius, color
+    }));
+    bodies.push({x:w/2, y:h/2, depth:0, name:"Sun", radius:17, color:"#ffba42"});
+    bodies.sort((a, b) => a.depth - b.depth);
+
+    for (const {x, y, radius, color, name} of bodies) {
+      const r = Math.max(2, radius * scale);
+      const shade = ctx.createRadialGradient(x-r*.32, y-r*.35, 0, x, y, r);
+      shade.addColorStop(0, name === "Sun" ? "#fff7cd" : "#edf2ff");
+      shade.addColorStop(.4, color);
+      shade.addColorStop(1, name === "Sun" ? "#ff8120" : "#202232");
+      ctx.fillStyle = shade;
+      ctx.shadowColor = "#ff9130";
+      ctx.shadowBlur = name === "Sun" ? 24 : 0;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI*2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      if (name === "Saturn") {
+        ctx.strokeStyle = "#ddc99c";
+        ctx.beginPath();
+        ctx.ellipse(x, y, r*1.7, r*.43, -.3, 0, Math.PI*2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#d5def0";
+      ctx.font = "12px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText(name, x, y+r+15);
+    }
+    frame = requestAnimationFrame(draw);
+  }
+
+  function adjustZoom(factor) {
+    zoom = Math.max(.45, Math.min(4, zoom * factor));
+  }
+
+  launch.addEventListener("click", () => {
+  const modal = document.createElement("dialog");
+  modal.setAttribute("aria-label", "3D Solar System");
+  modal.style.cssText = `
+    position:fixed; inset:0; margin:0; padding:0; border:0;
+    width:100vw; height:100dvh; max-width:none; max-height:none;
+    background:#03050b; overflow:hidden;
+  `;
+
+  const frame = document.createElement("iframe");
+  frame.title = "SpaceMind Solar System";
+  frame.src = "/static/solar-system.html";
+  frame.style.cssText = "display:block;width:100%;height:100%;border:0";
+
+  frame.addEventListener("load", () => {
+    const back = frame.contentDocument?.querySelector('a[href="/"]');
+    back?.addEventListener("click", event => {
+      event.preventDefault();
+      modal.close();
+    });
+  });
+
+  modal.addEventListener("close", () => {
+    modal.remove();
+    launch.focus();
+  }, { once: true });
+
+  modal.append(frame);
+  document.body.append(modal);
+  modal.showModal();
+});
+  viewer.addEventListener("close", () => {
+    cancelAnimationFrame(frame);
+    drag = null;
+    launch.focus();
+  });
+  viewer.querySelector('[data-action="close"]').onclick = () => viewer.close();
+  viewer.querySelector('[data-action="in"]').onclick = () => adjustZoom(1.2);
+  viewer.querySelector('[data-action="out"]').onclick = () => adjustZoom(1/1.2);
+  pauseButton.onclick = () => {
+    paused = !paused;
+    pauseButton.textContent = paused ? "Resume" : "Pause";
+  };
+  canvas.onpointerdown = e => {
+    canvas.setPointerCapture(e.pointerId);
+    drag = [e.clientX, e.clientY];
+  };
+  canvas.onpointermove = e => {
+    if (!drag) return;
+    yaw += (e.clientX - drag[0]) * .008;
+    tilt += (e.clientY - drag[1]) * .008;
+    drag = [e.clientX, e.clientY];
+  };
+  canvas.onlostpointercapture = () => { drag = null; };
+  canvas.onwheel = e => {
+    e.preventDefault();
+    adjustZoom(e.deltaY < 0 ? 1.1 : 1/1.1);
+  };
+  canvas.onkeydown = e => {
+    switch (e.key) {
+      case "ArrowLeft": yaw -= .12; break;
+      case "ArrowRight": yaw += .12; break;
+      case "ArrowUp": tilt -= .12; break;
+      case "ArrowDown": tilt += .12; break;
+      case "+": case "=": adjustZoom(1.2); break;
+      case "-": adjustZoom(1/1.2); break;
+      default: return;
+    }
+    e.preventDefault();
+  };
+})();
+</script>
 
 </body>
 </html>
