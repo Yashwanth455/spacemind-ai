@@ -159,11 +159,11 @@ async function sendMessage(text) {
 
         addMessage(data.reply, "ai");
 
-        conversation.push({
+                conversation.push({
             role: "assistant",
             content: data.reply
         });
-
+        saveCurrentChat();
     } catch (error) {
 
         loading.remove();
