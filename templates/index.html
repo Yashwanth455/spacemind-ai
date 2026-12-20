@@ -13,13 +13,14 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 
+<link rel="stylesheet" href="/static/event-horizon.css">
 </head>
 
 <body>
 
     <div class="stars" aria-hidden="true"></div>
 
-    <aside class="sidebar" id="sidebar">
+    <aside class="sidebar hidden" id="sidebar">
 
         <div class="logo">
             <span>✦</span> SpaceMind AI
@@ -79,44 +80,71 @@
 
     <main class="main">
 
-<div class="solar-background" aria-hidden="true">
+<div class="horizon-sky" aria-hidden="true"></div>
+<button type="button" class="horizon-star"
+        aria-label="Explore the 3D Solar System"
+        title="An unknown signal…"
+        onclick="document.getElementById('solarNav').click()">
+  <span aria-hidden="true">✦</span>
+</button>
 
-    <div class="sun-glow"></div>
+<style>
+  .horizon-star {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 34%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
 
-    <div class="sun-corona"></div>
+  /* Show the star only on the welcome screen. */
+  .main:has(#chatArea:not([style*="display: none"])
+            #welcome:not([style*="display: none"])) .horizon-star {
+    display: grid;
+    place-items: center;
+  }
 
-    <div class="sun-flames">
+  .horizon-star span {
+    font: 14px/1 Georgia, serif;
+    color: #eee2ff;
+    opacity: .25;
+    animation: horizon-twinkle 8s ease-in-out infinite;
+  }
 
-        <span class="solar-flare" style="--angle: 0deg"></span>
+  @keyframes horizon-twinkle {
+    0%, 76%, 94%, 100% { opacity: .25; transform: scale(.65); }
+    84% {
+      opacity: 1;
+      transform: scale(1.2);
+      text-shadow: 0 0 5px white, 0 0 12px #b394ff;
+    }
+  }
 
-        <span class="solar-flare" style="--angle: 65deg"></span>
+  .horizon-star:hover span,
+  .horizon-star:focus-visible span {
+    animation: none;
+    opacity: 1;
+    text-shadow: 0 0 8px #c9a9ff;
+  }
 
-        <span class="solar-flare" style="--angle: 135deg"></span>
-
-        <span class="solar-flare" style="--angle: 210deg"></span>
-
-        <span class="solar-flare" style="--angle: 285deg"></span>
-
-    </div>
-
-    <div class="sun-core"></div>
-
-</div>
-
-
-        <header class="topbar">
-
-            <button id="menuToggle"
-                    aria-label="Toggle sidebar"
-                    aria-controls="sidebar">
-                ☰
-            </button>
-
-            <span>Cosmic Intelligence</span>
-
-            <span class="version">LOCAL AI</span>
-
-        </header>
+  @media (prefers-reduced-motion: reduce) {
+    .horizon-star span { animation: none; opacity: .6; }
+  }
+</style>
+<header class="topbar">
+<a class="eh-brand" href="/" aria-label="SpaceMind AI home"><i aria-hidden="true"></i>SpaceMind AI</a>
+<nav class="eh-links" aria-label="Primary navigation">
+<button id="ehHome" title="Start a new chat">Home</button><button id="ehChat">Chat</button>
+<button id="menuToggle" aria-controls="sidebar" aria-label="Explore workspace">Explore</button>
+<button id="ehAbout">About</button></nav></header>
+<dialog id="ehInfo"><h2>SpaceMind AI</h2><p>An astronomy assistant powered by Ollama. Ask a question or open Explore for planets, missions and quizzes.</p><form method="dialog"><button>Close</button></form></dialog>
 
         <section class="chat-area" id="chatArea">
 
@@ -126,20 +154,41 @@
 
 
 
-                <p class="eyebrow">
-                    YOUR JOURNEY BEGINS HERE
-                </p>
+                
 <button type="button" id="solarNav" class="solar-launch"
         aria-label="Explore the 3D Solar System"
-        title="Explore the 3D Solar System">🪐</button>
-                <h1>Explore the <span>Unknown.</span></h1>
+        title="Explore the 3D Solar System" hidden>🪐</button>
+               
+</button>
 
-                <p class="subtitle">
-                    Discover the mysteries of the universe,
-                    one question at a time.
-                </p>
+<h1>Beyond the horizon.</h1>
 
-                <div class="suggestions">
+<style>
+  .orbit-secret {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 14px;
+    border: 1px solid #bda1ec;
+    border-radius: 50%;
+    background: #191223;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+    box-shadow: 0 0 16px #ba90ff55;
+  }
+
+  .orbit-secret:hover,
+  .orbit-secret:focus-visible {
+    border-color: white;
+    box-shadow: 0 0 24px #c4a0ff99;
+  }
+</style>
+
+                <p class="subtitle">Explore space with your astronomy assistant.</p>
+
+                <details class="eh-prompts"><summary>Suggested questions</summary><div class="suggestions">
 
                     <button class="suggestion">
                         <span>✦</span>
@@ -161,7 +210,7 @@
                         Are we alone in the universe?
                     </button>
 
-                </div>
+                </div></details>
 
             </div>
 
@@ -180,13 +229,13 @@
                        id="userInput"
                        aria-label="Astronomy question"
                        maxlength="2000"
-                       placeholder="Ask anything about the universe..."
+                       placeholder="Ask about space…"
                        autocomplete="off">
 
                 <button type="submit"
                         id="sendBtn"
                         aria-label="Send message">
-                    ➤
+                    ➜
                 </button>
 
             </form>
@@ -412,5 +461,15 @@
 })();
 </script>
 
-</body>
+<script>
+(() => {
+ const el = id => document.getElementById(id);
+ const closeMenu = () => { el("sidebar").classList.add("hidden"); el("menuToggle").setAttribute("aria-expanded","false"); };
+ el("sidebar").addEventListener("click", e => {if(e.target.closest("button")) closeMenu();});
+ el("ehChat").onclick = () => {el("assistantNav").click();closeMenu();el("userInput").focus();};
+ el("ehHome").onclick = () => {if(!el("newChat").disabled){el("newChat").click();closeMenu();}};
+ el("ehAbout").onclick = () => el("ehInfo").showModal();
+ document.addEventListener("keydown", e => {if(e.key==="Escape") closeMenu();});
+})();
+</script></body>
 </html>

@@ -37,8 +37,115 @@ for (let i = 0; i < 150; i++) {
     starsContainer.appendChild(star);
 }
 
-
+    
 // Display chat messages
+
+function renderInline(text, container) {
+
+    const pattern = /(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<]+)/g;
+
+    const parts = text.split(pattern);
+
+    parts.forEach(part => {
+
+        const link = part.match(
+            /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/
+        );
+
+        if (part.startsWith("**") && part.endsWith("**")) {
+
+            const strong = document.createElement("strong");
+            strong.textContent = part.slice(2, -2);
+            container.appendChild(strong);
+
+        } else if (link || /^https?:\/\//.test(part)) {
+
+            const anchor = document.createElement("a");
+
+            anchor.href = link ? link[2] : part;
+            anchor.textContent = link ? link[1] : part;
+            anchor.target = "_blank";
+            anchor.rel = "noopener noreferrer";
+
+            container.appendChild(anchor);
+
+        } else {
+
+            container.appendChild(
+                document.createTextNode(part)
+            );
+        }
+    });
+}
+
+
+function renderMarkdown(text, container) {
+
+    container.replaceChildren();
+
+    const lines = text.split(/\r?\n/);
+
+    let list = null;
+
+    lines.forEach(line => {
+
+        line = line.trim();
+
+        if (!line) {
+            list = null;
+            return;
+        }
+
+        const bullet = line.match(/^[-*]\s+(.+)/);
+        const numbered = line.match(/^\d+\.\s+(.+)/);
+
+        if (bullet || numbered) {
+
+            const tag = numbered ? "ol" : "ul";
+
+            if (!list || list.tagName.toLowerCase() !== tag) {
+
+                list = document.createElement(tag);
+                container.appendChild(list);
+            }
+
+            const item = document.createElement("li");
+
+            renderInline(
+                (bullet || numbered)[1],
+                item
+            );
+
+            list.appendChild(item);
+            return;
+        }
+
+        list = null;
+
+        const heading = line.match(/^#{1,6}\s+(.+)/);
+
+        if (heading || /^\*\*[^*]+\*\*$/.test(line)) {
+
+            const title = document.createElement("h3");
+
+            renderInline(
+                heading ? heading[1] : line,
+                title
+            );
+
+            container.appendChild(title);
+
+        } else {
+
+            const paragraph = document.createElement("p");
+
+            renderInline(line, paragraph);
+
+            container.appendChild(paragraph);
+        }
+    });
+}
+
 
 function addMessage(text, sender) {
 
@@ -56,37 +163,22 @@ function addMessage(text, sender) {
         const name = document.createElement("div");
 
         name.className = "message-name";
-        name.textContent = "✦ SpaceMind AI";
+        name.textContent = "\u2726 SpaceMind AI";
 
         message.appendChild(name);
     }
 
     const content = document.createElement("div");
 
-   if (sender === "ai") {
+    if (sender === "ai") {
 
-    const parts = text.split(/(\*\*[^*]+\*\*)/g);
+        content.className = "markdown-content";
+        renderMarkdown(text, content);
 
-    parts.forEach(part => {
+    } else {
 
-        if (part.startsWith("**") && part.endsWith("**")) {
-
-            const bold = document.createElement("strong");
-            bold.textContent = part.slice(2, -2);
-            content.appendChild(bold);
-
-        } else {
-
-            content.appendChild(
-                document.createTextNode(part)
-            );
-        }
-    });
-
-} else {
-
-    content.textContent = text;
-}
+        content.textContent = text;
+    }
 
     message.appendChild(content);
     messages.appendChild(message);
@@ -95,6 +187,64 @@ function addMessage(text, sender) {
 
     return message;
 }
+
+
+async function typeMessage(text) {
+
+    const message = addMessage("", "ai");
+    const content = message.lastElementChild;
+
+    renderMarkdown(text, content);
+
+    const walker = document.createTreeWalker(
+        content,
+        NodeFilter.SHOW_TEXT
+    );
+
+    const nodes = [];
+
+    while (walker.nextNode()) {
+
+        nodes.push({
+            node: walker.currentNode,
+            text: walker.currentNode.textContent
+        });
+    }
+
+    nodes.forEach(item => {
+        item.node.textContent = "";
+    });
+
+    content.classList.add("typing-cursor");
+
+    try {
+
+        for (const item of nodes) {
+
+            const characters = Array.from(item.text);
+
+            for (let i = 0; i < characters.length; i += 3) {
+
+                item.node.textContent += characters
+                    .slice(i, i + 3)
+                    .join("");
+
+                chatArea.scrollTop = chatArea.scrollHeight;
+
+                await new Promise(resolve =>
+                    setTimeout(resolve, 15)
+                );
+            }
+        }
+
+    } finally {
+
+        content.classList.remove("typing-cursor");
+    }
+
+    return message;
+}
+
 
 
 // Send message to Flask backend
@@ -157,7 +307,7 @@ async function sendMessage(text) {
 
         loading.remove();
 
-        addMessage(data.reply, "ai");
+      await typeMessage(data.reply);
 
                 conversation.push({
             role: "assistant",

@@ -1595,3 +1595,313 @@ body {
         transition: none !important;
     }
 }
+
+/* AI response typing animation */
+
+.typing-cursor::after {
+    content: "▍";
+    color: #a78bfa;
+    margin-left: 3px;
+    animation: cursorBlink 0.8s infinite;
+}
+
+@keyframes cursorBlink {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0;
+    }
+}
+
+/* SpaceMind AI formatted responses */
+
+.markdown-content {
+    font-size: 15px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.markdown-content p {
+    margin: 8px 0 14px;
+}
+
+.markdown-content h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: #c4b5fd;
+    margin: 18px 0 10px;
+}
+
+.markdown-content strong {
+    color: #ddd6fe;
+    font-weight: 600;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+    padding-left: 24px;
+    margin: 10px 0 16px;
+}
+
+.markdown-content ul {
+    list-style-type: disc;
+}
+
+.markdown-content ol {
+    list-style-type: decimal;
+}
+
+.markdown-content li {
+    margin-bottom: 7px;
+    padding-left: 3px;
+}
+
+.markdown-content li::marker {
+    color: #a78bfa;
+}
+
+.markdown-content a {
+    color: #93c5fd;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.markdown-content a:hover {
+    color: #c4b5fd;
+}
+
+.markdown-content > :first-child {
+    margin-top: 0;
+}
+/* SpaceMind homepage — textured Sun and cinematic sky */
+.main:has(#welcome:not([style*="display: none"])):has(#chatArea:not([style*="display: none"])) .solar-background {
+    --sun-size: clamp(105px, 17vw, 230px);
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 1;
+    transform: none;
+    background:
+        linear-gradient(110deg, #030510d9 10%, #06091675 65%, #08070d55),
+        #050710 url("/static/textures/milky-way.jpg") center / cover no-repeat;
+
+    /* Replace the old decorative layers while this homepage style is active. */
+    & > * { display: none; }
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        width: var(--sun-size);
+        height: var(--sun-size);
+        top: clamp(68px, 10vh, 105px);
+        right: calc(var(--sun-size) * -0.18);
+        border-radius: 50%;
+    }
+
+    /* Uneven outer corona, with a slow pulse. */
+    &::before {
+        background: conic-gradient(
+            from 15deg, #ff881466, #ffb3370a 14%, #ff952377 26%,
+            #ff7b0b15 43%, #ffb44b88 62%, #ff891017 80%, #ff881466
+        );
+        filter: blur(9px);
+        animation: spacemind-corona 8s ease-in-out infinite alternate;
+    }
+
+    /* The darkened limb makes the textured disc read as a sphere. */
+    &::after {
+        background:
+            radial-gradient(circle at 37% 35%, transparent 32%,
+                #a4350012 62%, #94300085 92%, #ffcf77 100%),
+            #ff992b url("/static/textures/sun.jpg") 48% 48% / 185% auto;
+        box-shadow:
+            inset 0 0 5px 2px #ffe5a3,
+            0 0 5px 2px #ffc15e,
+            0 0 18px 5px #ff8d2580,
+            0 0 55px 14px #fa73112e;
+    }
+}
+
+@keyframes spacemind-corona {
+    from { transform: scale(1.10); opacity: .65; }
+    to   { transform: scale(1.24); opacity: .9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main .solar-background::before { animation: none !important; }
+}
+.main:has(#welcome:not([style*="display: none"])):has(#chatArea:not([style*="display: none"])) .solar-background {
+
+    /* Place the flares around the same disc as the textured Sun. */
+    & > .sun-flames {
+        display: block;
+        position: absolute;
+        inset: auto;
+        top: clamp(68px, 10vh, 105px);
+        right: calc(var(--sun-size) * -0.18);
+        width: var(--sun-size);
+        height: var(--sun-size);
+        border-radius: 50%;
+        overflow: visible;
+        background: none;
+        transform: none;
+        animation: none;
+        opacity: 1;
+        z-index: 1;
+    }
+
+    /* Each spoke points to a different spot on the rim. */
+    & .sun-flames > .solar-flare {
+        display: block;
+        position: absolute;
+        inset: auto;
+        left: 50%;
+        top: 0;
+        width: 0;
+        height: 50%;
+        transform-origin: bottom center;
+        transform: rotate(calc(var(--angle, 0deg) + 220deg));
+        background: none;
+        box-shadow: none;
+        filter: none;
+        animation: none;
+        opacity: 1;
+    }
+
+    /* A bright arch rises from the rim and folds back into it. */
+    & .sun-flames > .solar-flare::before {
+        content: "";
+        position: absolute;
+        left: -12px;
+        bottom: calc(100% - 5px);
+        width: clamp(18px, 2.5vw, 32px);
+        height: clamp(15px, 2.2vw, 28px);
+        box-sizing: border-box;
+        border: 2px solid #ff902c;
+        border-left-color: #ffe4a0;
+        border-bottom-color: transparent;
+        border-radius: 75% 38% 12% 24%;
+        box-shadow: -2px -2px 6px #ff7419aa, inset 1px 2px 3px #ffc15a88;
+        transform-origin: 50% 100%;
+        animation: solar-arch-rise 3.8s ease-in-out infinite alternate;
+    }
+
+    & .solar-flare:nth-child(2n)::before {
+        animation-duration: 5.1s;
+        animation-delay: -2.6s;
+        width: 18px;
+    }
+
+    & .solar-flare:nth-child(3n)::before {
+        animation-duration: 3.1s;
+        animation-delay: -1.4s;
+    }
+
+    /* The disc covers the roots so the loops emerge from its surface. */
+    &::after { z-index: 2; }
+}
+
+@keyframes solar-arch-rise {
+    0%   { transform: rotate(-16deg) scale(.75, .38); opacity: .55; }
+    55%  { transform: rotate(3deg) scale(1, 1.12); opacity: 1; }
+    100% { transform: rotate(17deg) scale(.85, .72); opacity: .8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .solar-background .sun-flames > .solar-flare::before {
+        animation: none !important;
+    }
+}
+/* ==================================
+   SPACEMIND AI — RING DIVE THEME
+   ================================== */
+
+/* Disable all previous solar effects */
+
+.solar-background,
+.sun-core,
+.sun-glow,
+.sun-corona,
+.sun-flames,
+.solar-flare {
+    display: none !important;
+}
+
+.solar-background::before,
+.solar-background::after {
+    display: none !important;
+}
+
+/* Base cinematic background */
+
+body {
+    background: #030303;
+}
+
+.main {
+    position: relative;
+    isolation: isolate;
+    background: #030303;
+}
+
+.sidebar {
+    background: #080a0d;
+    border-right: 1px solid #ffffff15;
+}
+
+.logo span {
+    color: #55c8ff;
+}
+/* RING DIVE — MINI STARFIELD */
+
+.main::before,
+.main::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Distant tiny stars */
+
+.main::before {
+    background-image:
+        radial-gradient(1px 1px at 17px 29px, #ffffffaa 90%, transparent),
+        radial-gradient(1px 1px at 83px 71px, #ffffff70 90%, transparent),
+        radial-gradient(1px 1px at 137px 113px, #ffffff90 90%, transparent),
+        radial-gradient(1px 1px at 191px 47px, #ffffff60 90%, transparent);
+
+    background-size: 237px 179px;
+    animation: starTwinkle 7s ease-in-out infinite alternate;
+}
+
+/* Scattered brighter stars */
+
+.main::after {
+    background-image:
+        radial-gradient(1px 1px at 47px 89px, #ffffff 90%, transparent),
+        radial-gradient(1px 1px at 183px 157px, #b8ddff 90%, transparent),
+        radial-gradient(1px 1px at 271px 63px, #ffe0ad 90%, transparent);
+
+    background-size: 347px 283px;
+    animation: starTwinkle 5s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes starTwinkle {
+    from { opacity: 0.35; }
+    to { opacity: 0.95; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main::before,
+    .main::after {
+        animation: none;
+    }
+}

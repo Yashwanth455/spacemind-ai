@@ -1,0 +1,119 @@
+:root{--purple:#bb9ff9;--muted:#b3adc4;--text:#f5f0ff;--panel:rgba(20,17,34,.94);--edge:#4c405e;color-scheme:dark}
+body{background:#06050b;color:var(--text)}
+.horizon-sky{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#080611bd,#07050be8),url(images/event-horizon.webp) center 37%/cover no-repeat}
+.main:has(#chatArea:not([style*="display: none"]) #welcome:not([style*="display: none"])) .horizon-sky{background:linear-gradient(to top,#05040a 0%,transparent 37%),url(images/event-horizon.webp) center 35%/cover no-repeat}
+.topbar{height:70px;flex:none;justify-content:space-between;padding:0 clamp(16px,5vw,80px);background:linear-gradient(#070510c2,transparent);border:0;backdrop-filter:none;z-index:12}
+.eh-brand{display:inline-flex;align-items:center;gap:13px;font-size:clamp(17px,2vw,26px);font-weight:650;letter-spacing:-.05em;color:#faf7ff;text-decoration:none}
+.eh-brand i{display:inline-block;width:24px;height:24px;border-radius:50%;background:linear-gradient(150deg,#fff,#bea1ed 55%,#5a417b);position:relative;transform:rotate(-24deg)}
+.eh-brand i:after{content:"";position:absolute;inset:7px -8px;border:1.5px solid #ead7ff;border-radius:50%}
+.eh-links{display:flex;gap:clamp(8px,2vw,32px)}
+.eh-links button,.eh-links #menuToggle{font:500 14px/1.4 inherit;font-family:inherit;font-size:14px;color:#e4dcee;background:transparent;border:0;padding:8px 2px}
+.eh-links button:hover,.eh-links button[aria-expanded=true]{color:#cfadff;text-decoration:underline;text-underline-offset:6px}
+.sidebar:not(.hidden){position:fixed;left:auto;right:12px;top:65px;bottom:auto;max-height:calc(100dvh - 76px);width:min(282px,95vw);z-index:20;background:#100d1bf7;border:1px solid var(--edge);border-radius:16px;box-shadow:0 15px 55px #000a}
+.sidebar-footer{margin-top:20px}
+.welcome{margin:auto auto 0;max-width:880px}.welcome h1{font-size:clamp(36px,6vw,84px);font-weight:400;line-height:1.05;letter-spacing:-.055em;color:#e4d4fa;text-shadow:0 2px 20px #10081c}
+.welcome .subtitle{font-size:clamp(10px,1.2vw,14px);letter-spacing:.19em;text-transform:uppercase;color:#e5d8f5;margin:12px auto}
+.eh-prompts summary{cursor:pointer;font-size:12px;color:#d1bfdc}.eh-prompts .suggestions{margin:8px auto}
+.chat-area{padding-bottom:4px}.input-section{background:transparent;width:min(800px,100%);margin-inline:auto;padding:12px 20px clamp(12px,4vh,42px)}
+.input-box{border:1px solid #a387be99;background:#201a2bda;backdrop-filter:blur(12px);box-shadow:0 8px 35px #09061099}
+.input-box:focus-within{border-color:#c4a5fb;box-shadow:0 0 14px #c4a5fb33}
+#sendBtn,.new-chat,.user-message{background:linear-gradient(125deg,#9270bb,#715493);color:white}
+#sendBtn:hover:not(:disabled),.new-chat:hover:not(:disabled){background:#896eae;box-shadow:0 0 15px #bb91ef44}
+.nav-item.active,.nav-item:hover:not(:disabled){background:#b89ae519;color:#e7d8ff;box-shadow:inset 2px 0 #ba9add}
+.logo span,.message-name,.suggestion span,.mission-panel h2,.mission-back,.markdown-content a,.markdown-content li::marker{color:#cfaff5}
+.ai-message,.suggestion,.planet-card,.gallery-card,.history-card,.mission-panel,.quiz-result,.mission-option{background:var(--panel);border-color:var(--edge)}
+.suggestion:hover,.planet-card:hover,.mission-option:hover:not(:disabled),.ask-planet:hover{background:#272036;border-color:#a786ca;box-shadow:0 4px 22px #6c409a29}
+.ask-planet,.version{background:#aa83d722;border:1px solid #ab8fcd66;color:#e6cffb}
+.planet-explorer{background:transparent}
+#ehInfo{margin:auto;max-width:min(420px,90vw);padding:24px;background:#15111e;color:#eee6fb;border:1px solid var(--edge);border-radius:16px}
+#ehInfo p{margin:14px 0;line-height:1.6}#ehInfo::backdrop{background:#030207b8}
+#ehInfo button,.eh-viewer nav button,.eh-viewer nav select,.eh-viewer nav a{color:#f4eafa;border:1px solid #614e75;background:#21192df0;border-radius:10px;padding:8px 12px}
+.eh-viewer footer{background:#17101fe8;color:#dfd0ec}.eh-viewer nav button:hover{border-color:#cfabf4}
+@media(max-width:600px){.topbar{padding:0 13px;height:60px}.eh-links{gap:8px}.eh-links button,.eh-links #menuToggle{font-size:12px}.eh-brand{gap:8px}.eh-brand i{transform:rotate(-24deg) scale(.75)}.input-section{padding:8px 12px 15px}.welcome .subtitle{letter-spacing:.11em}.sidebar:not(.hidden){top:56px}}
+/* Desktop: keep the workspace menu visible on the left */
+@media (min-width: 701px) {
+  #sidebar,
+  #sidebar.hidden {
+    display: flex;
+    position: relative;
+    inset: auto;
+    flex: 0 0 245px;
+    width: 245px;
+    height: 100dvh;
+    max-height: none;
+    overflow-y: auto;
+    border: 0;
+    border-right: 1px solid var(--edge);
+    border-radius: 0;
+    background: #100d1b;
+    box-shadow: none;
+  }
+
+  #menuToggle {
+    display: none;
+  }
+}
+
+/* Mobile: Explore opens the menu from the left */
+@media (max-width: 700px) {
+  #sidebar:not(.hidden) {
+    left: 0;
+    right: auto;
+  }
+}
+#welcome .orbit-secret {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: 24px;
+  opacity: .22;
+  filter: grayscale(.7);
+  animation: planet-glint 8s ease-in-out infinite;
+}
+
+#welcome .orbit-secret::after { display: none; }
+
+@keyframes planet-glint {
+  0%, 72%, 100% { opacity: .22; filter: grayscale(.7); }
+  84% { opacity: .85; filter: drop-shadow(0 0 4px #cdaaff); }
+}
+
+#welcome .orbit-secret:hover,
+#welcome .orbit-secret:focus-visible {
+  animation: none;
+  opacity: 1;
+  filter: drop-shadow(0 0 4px #cdaaff);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #welcome .orbit-secret { animation: none; opacity: .55; }
+}
+.main .horizon-star span {
+  font-size: 20px;
+  line-height: 1;
+  animation: horizon-star-blink 2.8s ease-in-out infinite;
+}
+
+@keyframes horizon-star-blink {
+  0%, 100% {
+    color: #252525;
+    opacity: .65;
+    text-shadow: none;
+  }
+  50% {
+    color: white;
+    opacity: 1;
+    text-shadow: 0 0 5px white, 0 0 12px #ffffff99;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main .horizon-star span {
+    animation: none;
+    color: white;
+    opacity: .9;
+  }
+}
+.main .horizon-star span {
+  text-shadow: none !important;
+}
