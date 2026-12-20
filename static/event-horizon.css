@@ -117,3 +117,23 @@ body{background:#06050b;color:var(--text)}
 .main .horizon-star span {
   text-shadow: none !important;
 }
+/* Desktop: use the original SpaceMind AI logo and left sidebar */
+@media (min-width: 701px) {
+  .main > header.topbar {
+    display: none;
+  }
+}
+
+/* Mobile: keep Explore available so the sidebar can still open */
+@media (max-width: 700px) {
+  .topbar .eh-brand,
+  .topbar #ehHome,
+  .topbar #ehChat,
+  .topbar #ehAbout {
+    display: none;
+  }
+
+  .main > header.topbar {
+    justify-content: flex-start;
+  }
+}

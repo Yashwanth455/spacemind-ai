@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceMind | Solar System</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #03050b; color: white; font: 14px system-ui }
+  canvas { display: block; touch-action: none }
+  nav { position: fixed; z-index: 2; top: 12px; left: 12px; right: 12px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+  button, select, nav a { background: #131929; color: white; border: 1px solid #49516c;
+        border-radius: 9px; padding: 8px 12px; font: inherit; text-decoration: none }
+  footer { position: fixed; bottom: 12px; left: 12px; color: #bfc8da;
+           background: #080c17db; padding: 7px 10px; border-radius: 8px }
+  footer a { color: inherit }
+  #status { position: fixed; top: 40%; width: 100%; text-align: center }
+</style>
+<nav>
+  <a href="/">← Back to Chat</a>
+  <button id="view">Top view</button>
+  <button id="pause">Pause</button>
+  <select id="speed" aria-label="Orbit speed">
+    <option value=".5">½× speed</option><option value="1" selected>1× speed</option>
+    <option value="3">3× speed</option>
+  </select>
+  <select id="focus" aria-label="Focus on a planet"><option>All planets</option></select>
+</nav>
+<p id="status">Loading the 3D viewer… Internet access and WebGL are required.</p>
+<footer>Drag to rotate · Scroll to zoom · Sizes illustrative<br>
+  Textures: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>
+  · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+</footer>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as T from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const $ = id => document.getElementById(id);
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(45, 1, 0.1, 1500);
+const renderer = new T.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.append(renderer.domElement);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.maxDistance = 300;
+camera.position.set(52, 34, 110);
+
+const stars = [];
+for (let i=0; i<5500; i++) {
+  const angle = Math.random()*Math.PI*2, y = Math.random()*2-1;
+  const radius = 400*Math.sqrt(1-y*y);
+  stars.push(radius*Math.cos(angle), 400*y, radius*Math.sin(angle));
+}
+const sky = new T.BufferGeometry();
+sky.setAttribute("position", new T.Float32BufferAttribute(stars,3));
+scene.add(new T.Points(sky,new T.PointsMaterial({color:0xc4cce0,size:.5})));
+
+scene.add(new T.AmbientLight(0xc3d2ea,.25));
+scene.add(new T.PointLight(0xffefd9,2.5,0,0));
+function sphere(radius, material) {
+  return new T.Mesh(new T.SphereGeometry(radius,64,40),material);
+}
+const sun = sphere(5,new T.MeshBasicMaterial({color:0xffcb54}));
+scene.add(sun);
+const glowCanvas = document.createElement("canvas");
+glowCanvas.width = glowCanvas.height = 128;
+const ctx = glowCanvas.getContext("2d");
+const gradient = ctx.createRadialGradient(64,64,0,64,64,64);
+gradient.addColorStop(0,"#fff2b8");
+gradient.addColorStop(.34,"#ffc65f");
+gradient.addColorStop(.4,"#ff992855");
+gradient.addColorStop(1,"#ff620000");
+ctx.fillStyle=gradient;
+ctx.fillRect(0,0,128,128);
+const glow = new T.Sprite(new T.SpriteMaterial({
+  map:new T.CanvasTexture(glowCanvas),transparent:true,
+  blending:T.AdditiveBlending,depthWrite:false
+}));
+glow.scale.setScalar(28);
+scene.add(glow);
+
+const data = [
+  ["Mercury",9,.65,0x99938c], ["Venus",14,1.1,0xd6ae76],
+  ["Earth",20,1.25,0x417bad], ["Mars",26,.9,0xb76b45],
+  ["Jupiter",38,3.8,0xbfa38a], ["Saturn",50,3,0xdac49a],
+  ["Uranus",61,2,0x85cccf], ["Neptune",73,1.9,0x477dbc]
+];
+const loader = new T.TextureLoader();
+const planets = data.map(([name,orbit,radius,color],i)=>{
+  const material = new T.MeshStandardMaterial({color,roughness:.96});
+  const planet = sphere(radius,material);
+  scene.add(planet);
+  loader.load("./textures/"+name.toLowerCase()+".jpg",texture=>{
+    texture.colorSpace=T.SRGBColorSpace;
+    material.color.set(0xffffff);
+    sharpenMap(texture);
+    material.map=texture;
+    material.needsUpdate=true;
+  },undefined,()=>console.warn("Missing texture:",name));
+  const path = Array.from({length:200},(_,j)=>{
+    const a=j*Math.PI/100;
+    return new T.Vector3(orbit*Math.cos(a),0,orbit*Math.sin(a));
+  });
+  scene.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(path),
+    new T.LineBasicMaterial({color:0x272d3b})));
+  if(name==="Saturn"){
+    const rings=new T.Group();
+    for(let j=0;j<40;j++){
+      if(j===27||j===28)continue;
+      const ring=new T.Mesh(new T.RingGeometry(3.8+j*.062,3.86+j*.062,128),
+        new T.MeshBasicMaterial({color:j%3===0?0x9d8d72:0xc8b89c,side:T.DoubleSide}));
+      rings.add(ring);
+    }
+    rings.rotation.x=1.13;
+    planet.add(rings);
+  }
+  $("focus").add(new Option(name,String(i)));
+  return planet;
+});
+
+let selected=-1, time=0, last=0, above=false;
+let paused=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const previousTarget=new T.Vector3();
+function focusPlanet(index){
+  selected=index;
+  $("focus").selectedIndex=index+1;
+  above=false;
+  $("view").textContent="Top view";
+  if(index<0){
+    controls.target.set(0,0,0);
+    camera.position.set(52,34,110);
+    controls.minDistance=8;
+  }else{
+    const radius=data[index][2];
+    controls.target.copy(planets[index].position);
+    camera.position.copy(controls.target).add(new T.Vector3(2,1,4).multiplyScalar(radius*1.6));
+    controls.minDistance=radius*1.5;
+  }
+  controls.update();
+}
+$("focus").onchange=()=>focusPlanet($("focus").selectedIndex-1);
+$("view").onclick=()=>{
+  if(above){focusPlanet(-1);return}
+  focusPlanet(-1);
+  above=true;
+  camera.position.set(0,170,.01);
+  $("view").textContent="Angled view";
+  controls.update();
+};
+function pauseLabel(){$("pause").textContent=paused?"Resume":"Pause"}
+pauseLabel();
+$("pause").onclick=()=>{paused=!paused;pauseLabel()};
+
+
+// SpaceMind solar detail
+const sharpness = renderer.capabilities.getMaxAnisotropy();
+renderer.setPixelRatio(Math.min(3, Math.max(1.5, window.devicePixelRatio || 1)));
+
+function sharpenMap(texture) {
+  texture.anisotropy = sharpness;
+  texture.minFilter = T.LinearMipmapLinearFilter;
+  texture.magFilter = T.LinearFilter;
+  texture.needsUpdate = true;
+}
+
+// A mottled surface stays visible even if the image download failed.
+const surfaceCanvas = document.createElement('canvas');
+surfaceCanvas.width = 1024;
+surfaceCanvas.height = 512;
+const surfaceCtx = surfaceCanvas.getContext('2d');
+surfaceCtx.fillStyle = '#ffac38';
+surfaceCtx.fillRect(0, 0, 1024, 512);
+for (let i = 0; i < 42000; i++) {
+  const bright = Math.random() > .52;
+  surfaceCtx.fillStyle = bright ? 'rgba(255,235,132,.38)' : 'rgba(164,54,8,.27)';
+  surfaceCtx.beginPath();
+  surfaceCtx.arc(Math.random()*1024, Math.random()*512, .6+Math.random()*2.4, 0, Math.PI*2);
+  surfaceCtx.fill();
+}
+const fallbackSun = new T.CanvasTexture(surfaceCanvas);
+fallbackSun.colorSpace = T.SRGBColorSpace;
+sun.material.color.set(0xffffff);
+sun.material.map = fallbackSun;
+sun.material.needsUpdate = true;
+
+loader.load('./textures/sun.jpg', texture => {
+  texture.colorSpace = T.SRGBColorSpace;
+  sharpenMap(texture);
+  sun.material.map = texture;
+  sun.material.needsUpdate = true;
+  fallbackSun.dispose();
+}, undefined, () => {});
+
+// Keep the surface crisp, with the halo outside the visible disc.
+glow.scale.setScalar(32);
+glow.material.opacity = .75;
+
+const sunOption = new Option('Sun', 'sun');
+$('focus').add(sunOption);
+$('focus').onchange = () => {
+  if ($('focus').value !== 'sun') {
+    focusPlanet($('focus').selectedIndex - 1);
+    return;
+  }
+  selected = -1;
+  above = false;
+  $('view').textContent = 'Top view';
+  controls.target.set(0, 0, 0);
+  controls.minDistance = 7;
+  camera.position.set(6, 3, 17);
+  controls.update();
+};
+
+const ray=new T.Raycaster();
+let start;
+const canvas=renderer.domElement;
+canvas.addEventListener("pointerdown",e=>{start=[e.clientX,e.clientY]});
+canvas.addEventListener("pointerup",e=>{
+  if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>5)return;
+  ray.setFromCamera(new T.Vector2(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight),camera);
+  const hit=ray.intersectObjects(planets,false)[0];
+  if(hit)focusPlanet(planets.indexOf(hit.object));
+});
+function resize(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+}
+resize();
+addEventListener("resize",resize);
+$("status").remove();
+renderer.setAnimationLoop(now=>{
+  if(!paused && last)time+=Math.min((now-last)/1000,.1)*Number($("speed").value);
+  last=now;
+  sun.rotation.y = time * .035;
+  previousTarget.copy(controls.target);
+  planets.forEach((planet,i)=>{
+    const angle=i*2.38+time*.22/(1+i*.55);
+    planet.position.set(data[i][1]*Math.cos(angle),0,data[i][1]*Math.sin(angle));
+    planet.rotation.y=time*.07;
+  });
+  if(selected>=0){
+    controls.target.copy(planets[selected].position);
+    camera.position.add(controls.target).sub(previousTarget);
+  }
+  controls.update();
+  renderer.render(scene,camera);
+});
+</script>
+</html>
